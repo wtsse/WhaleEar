@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">鲸耳</string>
+    <string name="shortcut_listen_short">听一听</string>
+    <string name="shortcut_listen_long">打开就听</string>
+</resources>

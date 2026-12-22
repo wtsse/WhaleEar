@@ -1,0 +1,19 @@
+# 工具链与下载物
+/tools/
+/dl/
+
+# 构建产物
+/dist/
+bin/
+obj/
+*.user
+/src/android/.gradle/
+/src/android/build/
+/src/android/app/build/
+/src/android/local.properties
+/src/jvmtest/out/
+/src/jvmtest/lib/*.jar
+
+# 系统文件
+.DS_Store
+Thumbs.db

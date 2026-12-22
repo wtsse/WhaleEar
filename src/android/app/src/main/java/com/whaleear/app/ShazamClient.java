@@ -35,7 +35,7 @@ final class SongMatch {
 }
 
 final class RateLimitedException extends Exception {
-    RateLimitedException() { super("请求太频繁，被 Shazam 暂时限流了，过一会儿再试"); }
+    RateLimitedException() { super(Strings.t("请求太频繁，被 Shazam 暂时限流了，过一会儿再试")); }
 }
 
 final class ShazamClient {
@@ -95,7 +95,7 @@ final class ShazamClient {
             int code = c.getResponseCode();
             lastStatusCode = code;
             if (code == 429) throw new RateLimitedException();
-            if (code < 200 || code >= 300) throw new IOException("Shazam 返回 HTTP " + code);
+            if (code < 200 || code >= 300) throw new IOException(Strings.t("Shazam 返回 HTTP ") + code);
             String text = readAll(c.getInputStream());
             lastRawResponse = text.length() > 4000 ? text.substring(0, 4000) : text;
             return parseResponse(text);

@@ -15,7 +15,7 @@ Remove-Item -Recurse -Force $gen, $classes -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path (Join-Path $gen 'com\whaleear\app'), $classes | Out-Null
 
 # engine sources come straight from the Android app (single source of truth)
-foreach ($f in 'Fft2048.java', 'ShazamSigner.java', 'ShazamSignature.java', 'ShazamClient.java', 'UserAgents.java') {
+foreach ($f in 'Fft2048.java', 'ShazamSigner.java', 'ShazamSignature.java', 'ShazamClient.java', 'UserAgents.java', 'Strings.java') {
     Copy-Item (Join-Path $android $f) (Join-Path $gen 'com\whaleear\app') -Force
 }
 

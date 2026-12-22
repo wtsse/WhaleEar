@@ -12,18 +12,19 @@ internal static class Program
 
         if (args.Length > 0 && args[0] == "--shot")
         {
-            // WhaleEar --shot <out.png> [theme] [idle|listening] [none|song] [bg]
+            // WhaleEar --shot <out.png> [theme] [idle|listening|menu] [none|song] [bg] [lang]
             string outPath = args.Length > 1 ? args[1] : Path.Combine(AppContext.BaseDirectory, "shot.png");
             string? theme = args.Length > 2 ? args[2] : null;
             string mode = args.Length > 3 ? args[3] : "idle";
             string matchMode = args.Length > 4 ? args[4] : "none";
             string? bg = args.Length > 5 ? args[5] : null;
+            string? lang = args.Length > 6 ? args[6] : null;
 
             using var form = new MainForm();
             SongMatch? match = null;
             if (matchMode == "song")
                 match = new SongMatch("Blank Space", "Taylor Swift", null, "https://www.shazam.com/track/157666207/blank-space", "157666207");
-            form.ApplyPreview(theme, mode == "listening", match, bg);
+            form.ApplyPreview(theme, mode == "listening", match, bg, lang, mode == "menu");
             form.Show();
             Application.DoEvents();
             Thread.Sleep(500);

@@ -24,6 +24,7 @@ public class WhaleView extends View {
         void onTileInfo();
         void onOpenShazam();
         void onCopyTitle();
+        void onPickLanguage();
     }
 
     private Listener listener;
@@ -39,7 +40,7 @@ public class WhaleView extends View {
     private final RectF rcStart = new RectF();
     private final RectF rcThemeGroup = new RectF();
     private final RectF[] rcTheme = {new RectF(), new RectF()};
-    private final RectF rcBg = new RectF(), rcClear = new RectF(), rcTile = new RectF();
+    private final RectF rcBg = new RectF(), rcClear = new RectF(), rcTile = new RectF(), rcLang = new RectF();
     private final RectF rcCover = new RectF(), rcShazam = new RectF(), rcCopy = new RectF();
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -107,7 +108,8 @@ public class WhaleView extends View {
         rcTheme[1].set(rcThemeGroup.left + dx(2) + tw, rcThemeGroup.top + dx(3), rcThemeGroup.right - dx(2), rcThemeGroup.bottom - dx(3));
         rcBg.set(D(184, 468, 296, 504));
         rcClear.set(D(302, 468, 368, 504));
-        rcTile.set(D(84, 524, 240, 560));
+        rcTile.set(D(104, 524, 258, 560));
+        rcLang.set(D(104, 570, 256, 606));
 
         rcCover.set(D(36, 316, 112, 392));
     }
@@ -163,8 +165,8 @@ public class WhaleView extends View {
     }
 
     private void drawHeader(Canvas c) {
-        text(c, "鲸耳", 24, 44, 26, textMain(), true);
-        text(c, "WhaleEar · 听歌识曲", 24, 64, 12, textSub(), false);
+        text(c, Strings.t("鲸耳"), 24, 44, 26, textMain(), true);
+        text(c, Strings.t("WhaleEar · 听歌识曲"), 24, 64, 12, textSub(), false);
         // small music-note badge on the right
         float bx = dx(388), by = dy(30), br = dx(17);
         p.setColor(accent());
@@ -185,13 +187,13 @@ public class WhaleView extends View {
 
     private void drawCard1(Canvas c) {
         card(c, rcCard1);
-        text(c, "听一听", 36, 102, 15, textMain(), true);
+        text(c, Strings.t("听一听"), 36, 102, 15, textMain(), true);
 
         // segmented: 系统声音 / 麦克风 / 两边都听
         float r1 = dx(14);
         p.setColor(segBack());
         c.drawRoundRect(rcSrcGroup, r1, r1, p);
-        String[] labels = {"系统声音", "麦克风", "两边都听"};
+        String[] labels = {Strings.t("系统声音"), Strings.t("麦克风"), Strings.t("两边都听")};
         for (int i = 0; i < 3; i++) {
             boolean sel = source == i;
             if (sel) {
@@ -226,7 +228,7 @@ public class WhaleView extends View {
             path.close();
             c.drawPath(path, p);
         }
-        textCenter(c, listening ? "停止" : (busy ? "在听…" : "开始听"), 206, 191 + 5.8f, 16.5f, onAccent(), true);
+        textCenter(c, listening ? Strings.t("停止") : (busy ? Strings.t("在听…") : Strings.t("开始听")), 206, 191 + 5.8f, 16.5f, onAccent(), true);
 
         // status line
         String st = status == null ? "" : status;
@@ -255,7 +257,7 @@ public class WhaleView extends View {
 
     private void drawCard2(Canvas c) {
         card(c, rcCard2);
-        text(c, "刚才听到的", 36, 302, 15, textMain(), true);
+        text(c, Strings.t("刚才听到的"), 36, 302, 15, textMain(), true);
 
         // cover (or placeholder)
         float cr = dx(13);
@@ -286,16 +288,16 @@ public class WhaleView extends View {
                 text(c, artist, 128, 362, as, textSub(), false);
             }
             // links
-            String l1 = "在 Shazam 打开";
-            String l2 = "复制歌名";
+            String l1 = Strings.t("在 Shazam 打开");
+            String l2 = Strings.t("复制歌名");
             text(c, l1, 128, 392, 12, accent(), true);
             float w1 = measure(l1, 12, true) / S;
             text(c, l2, 128 + w1 + 16, 392, 12, accent(), true);
             rcShazam.set(dx(124), dy(376), dx(128 + w1 + 6), dy(398));
             rcCopy.set(dx(128 + w1 + 12), dy(376), dx(128 + w1 + 16 + measure(l2, 12, true) / S + 6), dy(398));
         } else {
-            text(c, "还没听到歌", 128, 348, 17, textSub(), true);
-            String sub = "点上面「开始听」，认出来的歌会出现在这里。";
+            text(c, Strings.t("还没听到歌"), 128, 348, 17, textSub(), true);
+            String sub = Strings.t("点上面「开始听」，认出来的歌会出现在这里。");
             float size = fitText(sub, rcCard2.right - dx(128) - dx(10), 12, false);
             text(c, sub, 128, 370, size, textSub(), false);
             rcShazam.setEmpty();
@@ -305,14 +307,14 @@ public class WhaleView extends View {
 
     private void drawCard3(Canvas c) {
         card(c, rcCard3);
-        text(c, "设置", 36, 456, 15, textMain(), true);
+        text(c, Strings.t("设置"), 36, 456, 15, textMain(), true);
 
         // row 1: appearance + background
-        text(c, "外观", 36, 491, 12.5f, textSub(), false);
+        text(c, Strings.t("外观"), 36, 491, 12.5f, textSub(), false);
         float r1 = dx(14);
         p.setColor(segBack());
         c.drawRoundRect(rcThemeGroup, r1, r1, p);
-        String[] th = {"白", "黑灰"};
+        String[] th = {Strings.t("白"), Strings.t("黑灰")};
         for (int i = 0; i < 2; i++) {
             boolean sel = (i == 1) == dark;
             if (sel) {
@@ -322,16 +324,20 @@ public class WhaleView extends View {
             float baseY = rcTheme[i].top / S - topShift + (rcTheme[i].height() / S) * 0.5f + 4.6f;
             textCenter(c, th[i], (rcTheme[i].left + rcTheme[i].right) / 2f / S, baseY, 12.5f, sel ? onAccent() : textSub(), sel);
         }
-        smallButton(c, rcBg, "换背景图", false);
-        smallButton(c, rcClear, "清除", false);
+        smallButton(c, rcBg, Strings.t("换背景图"), false);
+        smallButton(c, rcClear, Strings.t("清除"), false);
 
         // row 2: quick tile
-        text(c, "快捷键", 36, 547, 12.5f, textSub(), false);
-        smallButton(c, rcTile, "添加通知栏磁贴", true);
-        text(c, "点一下去开", 248, 547, 11.5f, textSub(), false);
+        text(c, Strings.t("快捷键"), 36, 547, 12.5f, textSub(), false);
+        smallButton(c, rcTile, Strings.t("添加通知栏磁贴"), true);
+        text(c, Strings.t("点一下去开"), 268, 547, 11.5f, textSub(), false);
+
+        // row 3: language
+        text(c, Strings.t("语言"), 36, 593, 12.5f, textSub(), false);
+        smallButton(c, rcLang, Strings.label() + " ▾", false);
 
         // footer
-        String foot = "只在你点「听」的时候录音 · 识别结果来自 Shazam";
+        String foot = Strings.t("只在你点「听」的时候录音 · 识别结果来自 Shazam");
         float fs = fitText(foot, dx(330), 11, false);
         textCenter(c, foot, 206, 632, fs, textSub(), false);
     }
@@ -416,6 +422,7 @@ public class WhaleView extends View {
         if (rcBg.contains(x, y)) { listener.onPickBackground(); return; }
         if (rcClear.contains(x, y)) { listener.onClearBackground(); return; }
         if (rcTile.contains(x, y)) { listener.onTileInfo(); return; }
+        if (rcLang.contains(x, y)) { playSoundEffect(android.view.SoundEffectConstants.CLICK); listener.onPickLanguage(); return; }
         if (hasMatch) {
             if (rcShazam.contains(x, y)) { listener.onOpenShazam(); return; }
             if (rcCopy.contains(x, y)) { listener.onCopyTitle(); return; }

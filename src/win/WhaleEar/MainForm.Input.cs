@@ -1,4 +1,5 @@
 using System.Drawing.Drawing2D;
+using WhaleEar.Core;
 
 namespace WhaleEar;
 
@@ -32,7 +33,7 @@ internal sealed partial class MainForm
         float pad = 16 * s, w = pw - 2 * pad;
         _rcCard1 = new RectangleF(pad, 54 * s, w, 210 * s);
         _rcCard2 = new RectangleF(pad, 278 * s, w, 182 * s);
-        _rcCard3 = new RectangleF(pad, 474 * s, w, 180 * s);
+        _rcCard3 = new RectangleF(pad, 474 * s, w, 216 * s);
 
         float c1x = _rcCard1.X, c1y = _rcCard1.Y;
         float segX = c1x + 20 * s, segW = w - 40 * s, segY = c1y + 42 * s, segH = 34 * s;
@@ -50,13 +51,33 @@ internal sealed partial class MainForm
         float c3x = _rcCard3.X, c3y = _rcCard3.Y;
         _rcThLight = new RectangleF(c3x + 68 * s, c3y + 42 * s, 52 * s, 32 * s);
         _rcThDark = new RectangleF(c3x + 120 * s, c3y + 42 * s, 52 * s, 32 * s);
-        _rcBgPick = new RectangleF(c3x + 184 * s, c3y + 42 * s, 100 * s, 32 * s);
-        _rcBgClear = new RectangleF(c3x + 292 * s, c3y + 42 * s, 76 * s, 32 * s);
-        _rcHotkey = new RectangleF(c3x + 80 * s, c3y + 88 * s, 176 * s, 34 * s);
+        _rcBgPick = new RectangleF(c3x + 176 * s, c3y + 42 * s, 116 * s, 32 * s);
+        _rcBgClear = new RectangleF(c3x + 298 * s, c3y + 42 * s, 74 * s, 32 * s);
+        _rcHotkey = new RectangleF(c3x + 90 * s, c3y + 88 * s, 166 * s, 34 * s);
+        _rcLang = new RectangleF(c3x + 90 * s, c3y + 130 * s, 166 * s, 34 * s);
+
+        // language dropdown opens upward from the pill so it stays inside the window
+        float itemH = 32 * s, padIn = 4 * s;
+        float panelH = 4 * itemH + 2 * padIn;
+        _rcLangPanel = new RectangleF(_rcLang.X, _rcLang.Y - 6 * s - panelH, _rcLang.Width, panelH);
+        for (int i = 0; i < 4; i++)
+            _rcLangOpt[i] = new RectangleF(_rcLangPanel.X + padIn, _rcLangPanel.Y + padIn + i * itemH, _rcLangPanel.Width - 2 * padIn, itemH);
+    }
+
+    private int LangOptionAt(PointF p)
+    {
+        if (!_langMenuOpen) return -1;
+        for (int i = 0; i < _rcLangOpt.Length; i++)
+            if (_rcLangOpt[i].Contains(p)) return i;
+        return -1;
     }
 
     private Hot HitTest(PointF p)
     {
+        int li = LangOptionAt(p);
+        if (li >= 0) return (Hot)((int)Hot.Lang0 + li);
+        if (_langMenuOpen) return Hot.None;
+
         if (_rcClose.Contains(p)) return Hot.Close;
         if (_rcMin.Contains(p)) return Hot.Min;
         if (_rcSrc0.Contains(p)) return Hot.Src0;
@@ -73,6 +94,7 @@ internal sealed partial class MainForm
         if (_rcBgPick.Contains(p)) return Hot.BgPick;
         if (_rcBgClear.Contains(p)) return Hot.BgClear;
         if (_rcHotkey.Contains(p)) return Hot.Hotkey;
+        if (_rcLang.Contains(p)) return Hot.Lang;
         if (_rcHeader.Contains(p)) return Hot.Header;
         return Hot.None;
     }
@@ -107,6 +129,16 @@ internal sealed partial class MainForm
         base.OnMouseDown(e);
         if (e.Button != MouseButtons.Left || _capturingHotkey) return;
 
+        if (_langMenuOpen)
+        {
+            int li = LangOptionAt(e.Location);
+            if (li >= 0) SetLanguage(L.Languages[li].code);
+            _langMenuOpen = false;
+            _hover = Hot.None;
+            Invalidate();
+            return;
+        }
+
         Hot h = HitTest(e.Location);
         switch (h)
         {
@@ -131,6 +163,7 @@ internal sealed partial class MainForm
             case Hot.BgPick: PickBackground(); break;
             case Hot.BgClear: ClearBackground(); break;
             case Hot.Hotkey: BeginHotkeyCapture(); break;
+            case Hot.Lang: _langMenuOpen = true; Invalidate(); break;
         }
     }
 

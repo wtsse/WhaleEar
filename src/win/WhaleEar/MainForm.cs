@@ -17,12 +17,12 @@ internal sealed partial class MainForm : Form
     [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
-    private const float DesignW = 440f, DesignH = 670f;
+    private const float DesignW = 440f, DesignH = 704f;
 
     private enum Hot
     {
         None, Header, Close, Min, Src0, Src1, Src2, Big, Open, Copy,
-        ThLight, ThDark, BgPick, BgClear, Hotkey
+        ThLight, ThDark, BgPick, BgClear, Hotkey, Lang, Lang0, Lang1, Lang2, Lang3
     }
 
     private readonly AppSettings _settings;
@@ -38,7 +38,9 @@ internal sealed partial class MainForm : Form
     private RectangleF _rcCard1, _rcCard2, _rcCard3;
     private RectangleF _rcSrc0, _rcSrc1, _rcSrc2, _rcBig;
     private RectangleF _rcCover, _rcOpen, _rcCopy;
-    private RectangleF _rcThLight, _rcThDark, _rcBgPick, _rcBgClear, _rcHotkey;
+    private RectangleF _rcThLight, _rcThDark, _rcBgPick, _rcBgClear, _rcHotkey, _rcLang;
+    private RectangleF _rcLangPanel;
+    private readonly RectangleF[] _rcLangOpt = new RectangleF[4];
 
     // Fonts
     private Font _fLogo = null!, _fTitle = null!, _fSub = null!, _fCardTitle = null!;
@@ -54,4 +56,5 @@ internal sealed partial class MainForm : Form
     private Image? _background;
     private float _phase;
     private bool _capturingHotkey;
+    private bool _langMenuOpen;
 }

@@ -1,6 +1,7 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Drawing.Text;
+using WhaleEar.Core;
 
 namespace WhaleEar;
 
@@ -53,6 +54,7 @@ internal sealed partial class MainForm
         DrawCard1(g);
         DrawCard2(g);
         DrawCard3(g);
+        DrawLangMenu(g);
     }
 
     // ---------- shared drawing helpers ----------
@@ -78,8 +80,8 @@ internal sealed partial class MainForm
         using (var grad = new LinearGradientBrush(new RectangleF(logo.X - 2, logo.Y - 2, logo.Width + 4, logo.Height + 4), Accent2, Accent, 35f))
             g.FillPath(grad, lp);
         DrawText(g, "♪", _fLogo, Color.White, logo, StringAlignment.Center, StringAlignment.Center);
-        DrawText(g, "鲸耳", _fTitle, TextMain, new RectangleF(52 * s, 6 * s, 120 * s, 26 * s), StringAlignment.Near, StringAlignment.Center);
-        DrawText(g, "WhaleEar · 听歌识曲", _fSub, TextSub, new RectangleF(53 * s, 29 * s, 220 * s, 16 * s), StringAlignment.Near, StringAlignment.Center);
+        DrawText(g, L.S("鲸耳"), _fTitle, TextMain, new RectangleF(52 * s, 6 * s, 160 * s, 26 * s), StringAlignment.Near, StringAlignment.Center);
+        DrawText(g, L.S("WhaleEar · 听歌识曲"), _fSub, TextSub, new RectangleF(53 * s, 29 * s, 240 * s, 16 * s), StringAlignment.Near, StringAlignment.Center);
 
         DrawWindowButton(g, _rcMin, "—", _hover == Hot.Min, false);
         DrawWindowButton(g, _rcClose, "×", _hover == Hot.Close, true);

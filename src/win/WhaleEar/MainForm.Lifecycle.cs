@@ -11,12 +11,12 @@ internal sealed partial class MainForm
         DoubleBuffered = true;
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "鲸耳 WhaleEar";
+        Text = L.S("鲸耳") + " WhaleEar";
         AutoScaleMode = AutoScaleMode.None;
         BackColor = Color.FromArgb(244, 246, 252);
         CreateFonts();
         LoadBackground();
-        _status = "点我开始听，或按一下 " + HotkeyText(false);
+        _status = L.S("点我开始听，或按一下 ") + HotkeyText(false);
         _capture.Faulted += OnCaptureFault;
         _animTimer.Tick += OnAnimTick;
     }
@@ -46,7 +46,7 @@ internal sealed partial class MainForm
         try { _useRegion = DwmSetWindowAttribute(Handle, 33, ref pref, sizeof(int)) != 0; }
         catch { _useRegion = true; }
         ApplyWindowSize();
-        if (!ApplyHotkey()) _status = "快捷键被别的程序占了，点「设置」里的快捷键换一个";
+        if (!ApplyHotkey()) _status = L.S("快捷键被别的程序占了，点「设置」里的快捷键换一个");
         if (_useRegion) UpdateRegion();
     }
 
@@ -113,7 +113,8 @@ internal sealed partial class MainForm
         UnregisterHotKey(Handle, HotkeyId);
         if (RegisterHotKey(Handle, HotkeyId, (uint)_settings.HotkeyMods | ModNoRepeat, (uint)_settings.HotkeyVk)) return true;
 
-        // 鏃ч粯璁?Ctrl+Alt+L 甯歌鍒殑绋嬪簭鍗犵潃锛?409 ERROR_HOTKEY_ALREADY_REGISTERED锛夛細鑷姩鎹竴涓┖闂茬殑缁勫悎骞惰涓嬫潵
+        // the old default Ctrl+Alt+L is often taken by another app (1409 ERROR_HOTKEY_ALREADY_REGISTERED):
+        // fall back to a free combination and remember it
         if (_settings.HotkeyMods == (ModControl | ModAlt) && _settings.HotkeyVk == 0x4C)
         {
             foreach (var (mods, vk) in HotkeyFallbacks)
@@ -140,7 +141,7 @@ internal sealed partial class MainForm
 
     private string HotkeyText(bool capturing)
     {
-        if (capturing) return "按下新的按键…";
+        if (capturing) return L.S("按下新的按键…");
         var parts = new List<string>();
         int m = _settings.HotkeyMods;
         if ((m & ModControl) != 0) parts.Add("Ctrl");
@@ -166,7 +167,7 @@ internal sealed partial class MainForm
         _settings.HotkeyVk = vk;
         _settings.Save();
         bool ok = ApplyHotkey();
-        _status = ok ? "快捷键换成 " + HotkeyText(false) : "这个组合被别的程序占了，换一个试试";
+        _status = ok ? L.S("快捷键换成 ") + HotkeyText(false) : L.S("这个组合被别的程序占了，换一个试试");
         Invalidate();
     }
 

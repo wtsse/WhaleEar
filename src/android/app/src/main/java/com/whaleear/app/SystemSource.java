@@ -41,11 +41,11 @@ final class SystemSource {
                     .build();
             if (r.getState() != AudioRecord.STATE_INITIALIZED) {
                 r.release();
-                lastError = "系统声音录不了（这台设备不支持应用内音频捕捉）";
+                lastError = Strings.t("系统声音录不了（这台设备不支持应用内音频捕捉）");
                 return lastError;
             }
         } catch (Exception e) {
-            lastError = "系统声音录不了：" + e.getClass().getSimpleName();
+            lastError = Strings.t("系统声音录不了：") + e.getClass().getSimpleName();
             return lastError;
         }
         rec = r;
@@ -55,7 +55,7 @@ final class SystemSource {
             rec.startRecording();
         } catch (Exception e) {
             running = false;
-            lastError = "系统声音启动失败";
+            lastError = Strings.t("系统声音启动失败");
             return lastError;
         }
         thread = new Thread(() -> {

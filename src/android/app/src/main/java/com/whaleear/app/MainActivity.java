@@ -56,10 +56,10 @@ public class MainActivity extends Activity implements WhaleView.Listener {
                         return;
                     }
                     if (view.source == Engine.SOURCE_SYSTEM) {
-                        fail("系统声音停了");
+                        fail(Strings.t("系统声音停了"));
                         return;
                     }
-                    view.status = "系统声音停了，只听麦克风了";
+                    view.status = Strings.t("系统声音停了，只听麦克风了");
                     view.invalidate();
                 }
             }
@@ -72,13 +72,15 @@ public class MainActivity extends Activity implements WhaleView.Listener {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         prefs = getSharedPreferences("whaleear", Context.MODE_PRIVATE);
+        String savedLang = prefs.getString("lang", null);
+        Strings.setLang(savedLang != null ? savedLang : Strings.detect(java.util.Locale.getDefault()));
         view = new WhaleView(this);
         view.setListener(this);
         setContentView(view);
 
         view.dark = prefs.getBoolean("dark", false);
         view.source = prefs.getInt("source", Engine.SOURCE_BOTH);
-        view.status = "点我开始听，或按一下通知栏的「鲸耳」";
+        view.status = Strings.t("点我开始听，或按一下通知栏的「鲸耳」");
         bgUri = prefs.getString("bg", null);
         if (bgUri != null) loadBackground(Uri.parse(bgUri));
         applyTheme();
@@ -121,7 +123,7 @@ public class MainActivity extends Activity implements WhaleView.Listener {
     public void onStartStop() {
         if (listening || wantListening) {
             stopAll(false);
-            view.status = "点我开始听，或按一下通知栏的「鲸耳」";
+            view.status = Strings.t("点我开始听，或按一下通知栏的「鲸耳」");
             view.statusError = false;
             view.invalidate();
         } else {
@@ -148,6 +150,28 @@ public class MainActivity extends Activity implements WhaleView.Listener {
     }
 
     @Override
+    public void onPickLanguage() {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(Strings.t("界面语言"))
+                .setSingleChoiceItems(Strings.LABELS, Strings.index(), (d, which) -> {
+                    setLanguage(Strings.CODES[which]);
+                    d.dismiss();
+                })
+                .setNegativeButton(Strings.t("取消"), null)
+                .show();
+    }
+
+    private void setLanguage(String code) {
+        Strings.setLang(code);
+        prefs.edit().putString("lang", Strings.getLang()).apply();
+        if (!listening) {
+            view.status = Strings.t("点我开始听，或按一下通知栏的「鲸耳」");
+            view.statusError = false;
+        }
+        view.invalidate();
+    }
+
+    @Override
     public void onPickBackground() {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -155,7 +179,7 @@ public class MainActivity extends Activity implements WhaleView.Listener {
         try {
             startActivityForResult(i, REQ_BG);
         } catch (Exception e) {
-            toast("找不到图片选择器");
+            toast(Strings.t("找不到图片选择器"));
         }
     }
 
@@ -178,7 +202,7 @@ public class MainActivity extends Activity implements WhaleView.Listener {
                 }
             }
         } catch (Exception e) {
-            toast("这张图读不出来");
+            toast(Strings.t("这张图读不出来"));
         }
     }
 
@@ -200,15 +224,15 @@ public class MainActivity extends Activity implements WhaleView.Listener {
                 android.app.StatusBarManager sbm = getSystemService(android.app.StatusBarManager.class);
                 if (sbm != null) {
                     ComponentName cn = new ComponentName(this, WhaleTile.class);
-                    sbm.requestAddTileService(cn, "鲸耳", android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_notify),
+                    sbm.requestAddTileService(cn, Strings.t("鲸耳"), android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_notify),
                             getMainExecutor(), null);
-                    toast("点「添加」把「鲸耳」磁贴拖到通知栏");
+                    toast(Strings.t("点「添加」把「鲸耳」磁贴拖到通知栏"));
                     return;
                 }
             } catch (Throwable ignored) {
             }
         }
-        toast("下拉通知栏 → 点编辑 → 把「鲸耳」磁贴拖上去");
+        toast(Strings.t("下拉通知栏 → 点编辑 → 把「鲸耳」磁贴拖上去"));
     }
 
     @Override
@@ -218,13 +242,13 @@ public class MainActivity extends Activity implements WhaleView.Listener {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(view.shazamUrl)));
             } catch (Exception e) {
-                toast("打不开 Shazam 页面");
+                toast(Strings.t("打不开 Shazam 页面"));
             }
         } else {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.shazam.com/search/" + Uri.encode(view.title))));
             } catch (Exception e) {
-                toast("打不开 Shazam 页面");
+                toast(Strings.t("打不开 Shazam 页面"));
             }
         }
     }
@@ -234,8 +258,8 @@ public class MainActivity extends Activity implements WhaleView.Listener {
         if (!view.hasMatch) return;
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         String s = view.artist.isEmpty() ? view.title : view.title + " — " + view.artist;
-        if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("歌名", s));
-        toast("已复制：" + s);
+        if (cm != null) cm.setPrimaryClip(ClipData.newPlainText(Strings.t("歌名"), s));
+        toast(Strings.t("已复制：") + s);
     }
 
     // ------------------------------------------------------------ listening flow
@@ -247,9 +271,9 @@ public class MainActivity extends Activity implements WhaleView.Listener {
         boolean needSys = src == Engine.SOURCE_SYSTEM || src == Engine.SOURCE_BOTH;
 
         if (needSys && Build.VERSION.SDK_INT < 29) {
-            if (src == Engine.SOURCE_SYSTEM) { fail("这台手机的系统低于安卓 10，录不了系统声音，换成麦克风吧"); return; }
+            if (src == Engine.SOURCE_SYSTEM) { fail(Strings.t("这台手机的系统低于安卓 10，录不了系统声音，换成麦克风吧")); return; }
             needSys = false;
-            view.status = "系统低于安卓 10，只听麦克风";
+            view.status = Strings.t("系统低于安卓 10，只听麦克风");
         }
 
         if (needMic && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -291,7 +315,7 @@ public class MainActivity extends Activity implements WhaleView.Listener {
         listening = true;
         sysExpected = needSys;
         view.listening = true;
-        view.status = "正在听… 把歌放出来吧";
+        view.status = Strings.t("正在听… 把歌放出来吧");
         view.statusError = false;
         view.invalidate();
         ui.removeCallbacks(ticker);
@@ -323,7 +347,7 @@ public class MainActivity extends Activity implements WhaleView.Listener {
     private void fail(final String msg) {
         ui.post(() -> {
             stopAll(false);
-            view.status = msg == null ? "出错了" : msg;
+            view.status = msg == null ? Strings.t("出错了") : msg;
             view.statusError = true;
             view.invalidate();
         });
@@ -348,7 +372,7 @@ public class MainActivity extends Activity implements WhaleView.Listener {
                     if (System.currentTimeMillis() - startAt > 20000 && Engine.BUS.total() < SR * 2) {
                         // two sources asked but nothing ever arrived
                         if (!projPending) {
-                            fail("没有声音进来，检查一下声音来源");
+                            fail(Strings.t("没有声音进来，检查一下声音来源"));
                             return;
                         }
                     }
@@ -360,13 +384,13 @@ public class MainActivity extends Activity implements WhaleView.Listener {
                 for (float v : snap) sum += (double) v * v;
                 double rms = Math.sqrt(sum / Math.max(1, snap.length));
                 if (rms < 0.0012) {
-                    postStatus("没听到声音…放首歌给我听");
+                    postStatus(Strings.t("没听到声音…放首歌给我听"));
                     Thread.sleep(1500);
                     continue;
                 }
                 ShazamSignature sig = ShazamSigner.compute(snap, snap.length);
                 if (sig.peakCount() < 60) {
-                    postStatus("声音有点小，继续听着…");
+                    postStatus(Strings.t("声音有点小，继续听着…"));
                     Thread.sleep(1800);
                     continue;
                 }
@@ -377,21 +401,21 @@ public class MainActivity extends Activity implements WhaleView.Listener {
                         onMatch(m);
                         return;
                     }
-                    postStatus("还没认出来，继续听…");
+                    postStatus(Strings.t("还没认出来，继续听…"));
                     Thread.sleep(2200);
                 } catch (RateLimitedException e) {
-                    fail("请求太频繁了，等一会儿再试");
+                    fail(Strings.t("请求太频繁了，等一会儿再试"));
                     return;
                 } catch (IOException e) {
                     if (!looping) return;
-                    postStatus("网络不太行，重试中…");
+                    postStatus(Strings.t("网络不太行，重试中…"));
                     Thread.sleep(3000);
                 }
             }
         } catch (InterruptedException e) {
             // stopped
         } catch (Throwable t) {
-            fail("识别时出错了：" + t.getClass().getSimpleName());
+            fail(Strings.t("识别时出错了：") + t.getClass().getSimpleName());
         }
     }
 
@@ -405,7 +429,7 @@ public class MainActivity extends Activity implements WhaleView.Listener {
             if (view.cover != null && !view.cover.isRecycled()) view.cover.recycle();
             view.cover = null;
             view.coverLoading = m.coverUrl != null;
-            view.status = "认出来了：" + m.line();
+            view.status = Strings.t("认出来了：") + m.line();
             view.statusError = false;
             view.invalidate();
         });
@@ -449,7 +473,7 @@ public class MainActivity extends Activity implements WhaleView.Listener {
                     sysExpected = true;
                     Engine.systemRunning = true; // optimistic; the ticker corrects it if the service bails
                 } catch (Exception e) {
-                    fail("系统声音服务起不来");
+                    fail(Strings.t("系统声音服务起不来"));
                     return;
                 }
                 beginLoop(true);
@@ -457,10 +481,10 @@ public class MainActivity extends Activity implements WhaleView.Listener {
                 // user refused screen capture
                 boolean micOk = mic.isRunning() && (view.source == Engine.SOURCE_MIC || view.source == Engine.SOURCE_BOTH);
                 if (micOk) {
-                    view.status = "没给录屏权限，只听麦克风了";
+                    view.status = Strings.t("没给录屏权限，只听麦克风了");
                     beginLoop(false);
                 } else {
-                    fail("没给录屏权限，录不了系统声音");
+                    fail(Strings.t("没给录屏权限，录不了系统声音"));
                 }
             }
         } else if (req == REQ_BG) {
@@ -475,7 +499,7 @@ public class MainActivity extends Activity implements WhaleView.Listener {
                     prefs.edit().putString("bg", bgUri).apply();
                     view.invalidate();
                 } else {
-                    toast("这张图读不出来");
+                    toast(Strings.t("这张图读不出来"));
                 }
             }
         }
@@ -489,7 +513,7 @@ public class MainActivity extends Activity implements WhaleView.Listener {
             if (granted) {
                 tryBegin();
             } else {
-                fail("没给麦克风权限，听不了");
+                fail(Strings.t("没给麦克风权限，听不了"));
             }
         }
     }

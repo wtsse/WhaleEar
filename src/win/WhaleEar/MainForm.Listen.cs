@@ -23,7 +23,7 @@ internal sealed partial class MainForm
         }
         _listening = true;
         _phase = 0f;
-        _status = "正在听… 把歌放出来吧";
+        _status = L.S("正在听… 把歌放出来吧");
         _cts = new CancellationTokenSource();
         _animTimer.Start();
         _ = ListenLoopAsync(_cts.Token);
@@ -39,7 +39,7 @@ internal sealed partial class MainForm
         _cts?.Dispose();
         _cts = null;
         _capture.Stop();
-        _status = "停下了 · 点我开始";
+        _status = L.S("停下了 · 点我开始");
         Invalidate();
     }
 
@@ -56,7 +56,7 @@ internal sealed partial class MainForm
 
                 if (sig.PeakCount < 30)
                 {
-                    SetStatus("这边没什么声音，声音开大点或换个声源试试");
+                    SetStatus(L.S("这边没什么声音，声音开大点或换个声源试试"));
                 }
                 else
                 {
@@ -64,7 +64,7 @@ internal sealed partial class MainForm
                     {
                         SongMatch? match = await _client.RecognizeAsync(sig, ct).ConfigureAwait(false);
                         if (match != null) OnMatch(match);
-                        else if (_current == null) SetStatus("还没认出来，接着听…");
+                        else if (_current == null) SetStatus(L.S("还没认出来，接着听…"));
                     }
                     catch (OperationCanceledException) { throw; }
                     catch (RateLimitedException ex)
@@ -72,15 +72,15 @@ internal sealed partial class MainForm
                         SetStatus(ex.Message);
                         await Task.Delay(4000, ct).ConfigureAwait(false);
                     }
-                    catch (HttpRequestException ex) { SetStatus("网络不太顺：" + ex.Message); }
-                    catch (Exception ex) { SetStatus("识别时出了点问题：" + ex.Message); }
+                    catch (HttpRequestException ex) { SetStatus(L.S("网络不太顺：") + ex.Message); }
+                    catch (Exception ex) { SetStatus(L.S("识别时出了点问题：") + ex.Message); }
                 }
                 await Task.Delay(2500, ct).ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException) { }
         catch (ObjectDisposedException) { }
-        catch (Exception ex) { SetStatus("听的过程出了点问题：" + ex.Message); }
+        catch (Exception ex) { SetStatus(L.S("听的过程出了点问题：") + ex.Message); }
     }
 
     private void SetStatus(string text)
@@ -105,7 +105,7 @@ internal sealed partial class MainForm
         }
         bool same = _current != null && _current.Title == match.Title && _current.Artist == match.Artist;
         _current = match;
-        _status = "认出来了：" + match;
+        _status = L.S("认出来了：") + match;
         if (!same)
         {
             _cover?.Dispose();
@@ -186,8 +186,8 @@ internal sealed partial class MainForm
     {
         using var dlg = new OpenFileDialog
         {
-            Title = "选一张本地图片当背景",
-            Filter = "图片 (*.jpg;*.jpeg;*.png;*.bmp;*.gif)|*.jpg;*.jpeg;*.png;*.bmp;*.gif|所有文件|*.*",
+            Title = L.S("选一张本地图片当背景"),
+            Filter = L.S("图片") + " (*.jpg;*.jpeg;*.png;*.bmp;*.gif)|*.jpg;*.jpeg;*.png;*.bmp;*.gif|" + L.S("所有文件") + "|*.*",
             CheckFileExists = true
         };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
@@ -203,11 +203,11 @@ internal sealed partial class MainForm
             _background = new Bitmap(tmp);
             _settings.BackgroundImage = dest;
             _settings.Save();
-            _status = "背景换好了";
+            _status = L.S("背景换好了");
         }
         catch (Exception ex)
         {
-            _status = "这张图打不开：" + ex.Message;
+            _status = L.S("这张图打不开：") + ex.Message;
         }
         Invalidate();
     }
@@ -224,7 +224,7 @@ internal sealed partial class MainForm
         catch { }
         _settings.BackgroundImage = null;
         _settings.Save();
-        _status = "背景清掉了";
+        _status = L.S("背景清掉了");
         Invalidate();
     }
 
@@ -245,7 +245,7 @@ internal sealed partial class MainForm
     {
         string url = string.IsNullOrEmpty(_current?.ShazamUrl) ? "https://www.shazam.com" : _current!.ShazamUrl!;
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-        catch { _status = "没能打开浏览器"; Invalidate(); }
+        catch { _status = L.S("没能打开浏览器"); Invalidate(); }
     }
 
     private void CopySong()
@@ -255,7 +255,7 @@ internal sealed partial class MainForm
         {
             string text = _current.Artist.Length > 0 ? $"{_current.Title} - {_current.Artist}" : _current.Title;
             Clipboard.SetText(text);
-            _status = "歌名已复制";
+            _status = L.S("歌名已复制");
         }
         catch { }
         Invalidate();

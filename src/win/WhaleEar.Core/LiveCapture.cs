@@ -73,7 +73,7 @@ public sealed class LiveCapture : IDisposable
             {
                 if (e.Exception != null)
                 {
-                    LastError = "电脑声音录制中断：" + e.Exception.Message;
+                    LastError = L.S("电脑声音录制中断：") + e.Exception.Message;
                     Faulted?.Invoke(LastError);
                 }
             };
@@ -82,7 +82,7 @@ public sealed class LiveCapture : IDisposable
         }
         catch (Exception ex)
         {
-            LastError = "无法录制电脑声音：" + ex.Message;
+            LastError = L.S("无法录制电脑声音：") + ex.Message;
             Faulted?.Invoke(LastError);
         }
     }
@@ -117,7 +117,7 @@ public sealed class LiveCapture : IDisposable
             {
                 if (e.Exception != null)
                 {
-                    LastError = "麦克风录制中断：" + e.Exception.Message;
+                    LastError = L.S("麦克风录制中断：") + e.Exception.Message;
                     Faulted?.Invoke(LastError);
                 }
             };
@@ -126,7 +126,7 @@ public sealed class LiveCapture : IDisposable
         }
         catch (Exception ex)
         {
-            LastError = "无法使用麦克风：" + ex.Message;
+            LastError = L.S("无法使用麦克风：") + ex.Message;
             Faulted?.Invoke(LastError);
         }
     }

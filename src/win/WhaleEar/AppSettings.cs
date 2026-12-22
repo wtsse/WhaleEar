@@ -6,6 +6,7 @@ namespace WhaleEar;
 public sealed class AppSettings
 {
     public string Theme { get; set; } = "light";      // "light" | "dark"
+    public string Language { get; set; } = "zh-CN";  // "zh-CN" | "zh-TW" | "en" | "ja"
     public string? BackgroundImage { get; set; }       // absolute path to a local image
     public int HotkeyMods { get; set; } = 0x2 | 0x1;   // MOD_CONTROL | MOD_ALT
     public int HotkeyVk { get; set; } = 0x4B;          // K

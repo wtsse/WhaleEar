@@ -47,7 +47,7 @@ public class CaptureService extends Service {
         if (Build.VERSION.SDK_INT >= 33) data = intent.getParcelableExtra(EXTRA_DATA, Intent.class);
         else data = intent.getParcelableExtra(EXTRA_DATA);
         if (data == null) {
-            Engine.systemError = "没拿到录屏授权";
+            Engine.systemError = Strings.t("没拿到录屏授权");
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -59,7 +59,7 @@ public class CaptureService extends Service {
             projection = null;
         }
         if (projection == null) {
-            Engine.systemError = "系统声音授权失败";
+            Engine.systemError = Strings.t("系统声音授权失败");
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -99,18 +99,18 @@ public class CaptureService extends Service {
 
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notify)
-                .setContentTitle("鲸耳在听系统声音")
-                .setContentText("把歌放出来吧，听完点「停止」")
+                .setContentTitle(Strings.t("鲸耳在听系统声音"))
+                .setContentText(Strings.t("把歌放出来吧，听完点「停止」"))
                 .setContentIntent(openPi)
                 .setOngoing(true)
-                .addAction(new Notification.Action.Builder(null, "停止", stopPi).build())
+                .addAction(new Notification.Action.Builder(null, Strings.t("停止"), stopPi).build())
                 .build();
     }
 
     private void ensureChannel() {
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm.getNotificationChannel(CHANNEL) != null) return;
-        NotificationChannel ch = new NotificationChannel(CHANNEL, "系统声音录制", NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel ch = new NotificationChannel(CHANNEL, Strings.t("系统声音录制"), NotificationManager.IMPORTANCE_LOW);
         ch.setShowBadge(false);
         ch.setSound(null, null);
         nm.createNotificationChannel(ch);

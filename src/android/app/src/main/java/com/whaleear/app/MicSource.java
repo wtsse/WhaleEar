@@ -21,12 +21,12 @@ final class MicSource {
         AudioRecord r = create(REQ);
         if (r == null) { rate = 48000; r = create(48000); }
         if (r == null) { rate = 44100; r = create(44100); }
-        if (r == null) { lastError = "麦克风打不开"; return lastError; }
+        if (r == null) { lastError = Strings.t("麦克风打不开"); return lastError; }
         rec = r;
         running = true;
         final AudioRecord rec = r;
         final int srcRate = rate;
-        try { rec.startRecording(); } catch (Exception e) { running = false; lastError = "麦克风启动失败"; return lastError; }
+        try { rec.startRecording(); } catch (Exception e) { running = false; lastError = Strings.t("麦克风启动失败"); return lastError; }
         thread = new Thread(() -> {
             short[] buf = new short[2048];
             try {

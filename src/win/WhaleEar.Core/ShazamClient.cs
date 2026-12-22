@@ -11,7 +11,7 @@ public sealed record SongMatch(string Title, string Artist, string? CoverUrl, st
 
 public sealed class RateLimitedException : Exception
 {
-    public RateLimitedException() : base("请求太频繁，被 Shazam 暂时限流了，过一会儿再试") { }
+    public RateLimitedException() : base(L.S("请求太频繁，被 Shazam 暂时限流了，过一会儿再试")) { }
 }
 
 public sealed class ShazamClient : IDisposable
@@ -71,7 +71,7 @@ public sealed class ShazamClient : IDisposable
         LastStatusCode = ((int)resp.StatusCode).ToString();
         if ((int)resp.StatusCode == 429) throw new RateLimitedException();
         if (!resp.IsSuccessStatusCode)
-            throw new HttpRequestException($"Shazam 返回 HTTP {(int)resp.StatusCode}");
+            throw new HttpRequestException(L.S("Shazam 返回 HTTP ") + (int)resp.StatusCode);
 
         string text = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
         LastRawResponse = text.Length > 4000 ? text.Substring(0, 4000) : text;
